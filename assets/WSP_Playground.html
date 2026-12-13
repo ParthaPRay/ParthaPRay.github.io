@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Weight Space Lab</title>
+<style>
+*{box-sizing:border-box} :root{--ink:#19233e;--muted:#566579;--line:#dbe0eb;--brand:#4641bd;--teal:#067565;--bg:#f4f6fb}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Inter","Segoe UI",system-ui,sans-serif}header{border-bottom:1px solid var(--line);background:#fff}
+.wrap{width:min(1180px,94%);margin:auto}nav, .bar,.actions,.logo,.legend,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+nav{min-height:72px}.logo{font-weight:760;letter-spacing:-.75px;font-size:20px;gap:10px}.logo svg{width:36px}.logo span{color:var(--brand)}
+button,select,.link,input,textarea{font:inherit;color:inherit}button,.link,select{border:1px solid #d0d7e4;background:white;cursor:pointer;border-radius:9px;font-size:14px;font-weight:600;padding:9px 14px;text-decoration:none}
+button:hover,.link:hover,select:hover{border-color:var(--brand);color:var(--brand)}.primary{background:var(--brand);color:white;border-color:var(--brand)}.primary:hover{background:#373097;color:white}
+h1,h2,p{margin:0}h1{font-size:clamp(25px,3vw,35px);letter-spacing:-1.3px;line-height:1.2}h2{font-size:18px;letter-spacing:-.5px}p,small,.muted{color:var(--muted)}small,.small{font-size:13px}
+.intro{padding:30px 0 22px;align-items:end}.intro p{margin-top:8px}label{font-size:13px;font-weight:600;display:block}.intro label{margin-bottom:6px}
+select{min-width:232px;padding-right:20px}
+.workspace{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:20px;align-items:start}
+.panel{background:white;border:1px solid var(--line);border-radius:17px;overflow:hidden;box-shadow:0 5px 18px #1b266305}
+.pad{padding:21px 23px}.mono,output,textarea,input[type=number],td{font-family:"SFMono-Regular",Consolas,monospace;font-variant-numeric:tabular-nums}
+#badge{font-size:12px;font-weight:680;border-radius:20px;padding:5px 11px;color:var(--teal);background:#ddf6ef}#badge.changed{color:#a04315;background:#fff0df}
+.plot{padding:0 18px 7px}#plot{width:100%;height:320px;display:block;cursor:crosshair;touch-action:none}
+.legend{font-size:12px;color:var(--muted);justify-content:center;padding:2px 15px 12px}.ramp{height:9px;width:46%;border-radius:8px;background:linear-gradient(90deg,#242251,#4644ad,#398dd4,#2cc2b2,#ffdf70)}
+#sensors{border-top:1px solid var(--line);padding:15px 22px;display:grid;gap:5px}#sensors label{display:grid;grid-template-columns:25px 1fr 60px;align-items:center;gap:14px}#sensors output{text-align:right;font-size:14px}input[type=range]{width:100%;accent-color:var(--brand)}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;border-top:1px solid var(--line);padding:17px 22px;background:#fbfcff}.stats small{display:block}.stats output{font-size:clamp(16px,2vw,23px);font-weight:600}.stats div:first-child output{color:var(--brand)}
+.tabs{display:flex;padding:0 20px;gap:19px;border-bottom:1px solid var(--line);overflow:auto}.tabs button{padding:16px 1px 14px;border:0;border-radius:0;border-bottom:3px solid transparent;white-space:nowrap;color:#566579}.tabs button[aria-pressed=true]{color:var(--brand);border-color:var(--brand)}
+#editor p{margin:8px 0 14px}table{width:100%;border-spacing:5px;text-align:center;font-size:13px;table-layout:fixed}td{font-size:14px;padding:0}td:first-child,th:first-child{width:28px}
+th{font-weight:550;color:var(--muted)}td input,input[type=number]{width:100%;padding:10px 1px;border:1px solid #d8deeb;border-radius:7px;text-align:center;font-size:15px;-moz-appearance:textfield;appearance:textfield}
+input::-webkit-inner-spin-button{appearance:none}.matrix{margin:4px -5px;overflow:auto;max-height:345px}
+#bias{width:100px}.row.bias{justify-content:flex-start;padding:8px 0 17px}.equation{padding:14px 12px;background:#f3f4fc;color:#344376;border-radius:9px;font-size:13px;line-height:1.65;overflow-wrap:anywhere}
+#weights .actions{margin-top:17px;justify-content:flex-start;flex-wrap:wrap}textarea{width:100%;padding:13px;font-size:13px;border:1px solid #cbd3e1;border-radius:9px;resize:vertical;background:#fafbfe;line-height:1.55;margin:7px 0}
+#status{color:#9f3a20;font-size:13px;margin-top:12px}#status:empty{display:none}footer{padding:20px 3px 30px;font-size:13px;color:var(--muted)}.label{color:var(--brand);font-weight:700;letter-spacing:1.3px;font-size:11px;text-transform:uppercase;margin-bottom:5px}
+[hidden]{display:none!important}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #8aa5ff;outline-offset:2px}
+@media(max-width:850px){.workspace{grid-template-columns:1fr}.intro{flex-wrap:wrap}.intro>div:nth-child(2),select{width:100%}.wrap{max-width:625px}.tabs{gap:14px}#plot{height:285px}}
+@media(max-width:510px){.logo{font-size:17px;letter-spacing:-.55px;gap:6px}.logo svg{width:28px}.logo span{display:none}.link,button{font-size:13px;padding:8px 10px}.pad{padding:17px}nav,.actions{gap:6px}.intro{padding:20px 0 15px}nav{min-height:61px}.stats{padding:15px}.tabs{gap:12px;padding:0 13px}.tabs button{font-size:12px}#plot{height:248px}.plot{padding:0 10px}.bar{gap:7px}footer{padding-top:14px}}
+@media(max-width:510px){nav{gap:2px}.logo{letter-spacing:-.5px;font-size:14px;white-space:nowrap}.actions .link,.actions button{font-size:12px;white-space:nowrap;padding:7px 8px}.logo svg{width:23px}} @media(max-width:360px){.logo svg{display:none}nav .actions .link,nav .actions button{padding:7px 5px}}</style>
+</head>
+<body>
+<header><nav class="wrap"><div class="logo"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#4641bd"/><path d="M8 25 17 13 24 24 32 14" fill="none" stroke="#d9ddff" stroke-width="2"/><g fill="#fff"><circle cx="8" cy="25" r="3.3"/><circle cx="17" cy="13" r="3.3"/><circle cx="24" cy="24" r="3.3"/></g><circle cx="32" cy="14" r="3.3" fill="#89f9c7"/></svg><div>Weight Space <span>Lab</span></div></div>
+<div class="actions"><button class="primary" id="export">Export JSON ↓</button></div></nav></header>
+<main class="wrap">
+<div class="bar intro"><div><h1>Program a neural network</h1><p>Change a weight or move the input point to see what the network computes.</p></div>
+<div><label for="preset">Target function</label><select id="preset"></select></div></div>
+<div class="workspace">
+<section class="panel"><div class="bar pad"><div><div class="label" id="view">Output map</div><h2 id="formula">Network</h2></div><span id="badge">Original</span></div>
+<div class="plot"><canvas id="plot" aria-label="Network response. The sliders below move the selected input."></canvas></div>
+<div class="legend"><span id="lo"></span><div class="ramp"></div><span id="hi"></span></div>
+<div id="sensors"></div>
+<div class="stats" aria-live="polite"><div><small>Output</small><output id="result"></output></div><div><small>Target</small><output id="target"></output></div><div><small>Point error</small><output id="error"></output></div></div>
+</section>
+<section class="panel">
+<div class="tabs" role="group" aria-label="Editor mode"><button data-tab="weights" aria-pressed="true">Weights</button><button data-tab="json">JSON</button><button data-tab="generate">From points</button><button data-tab="prompt">LLM prompt</button></div>
+<div class="pad" id="editor">
+<div id="weights">
+<div class="bar"><h2>Hidden units</h2><small id="params"></small></div>
+<p class="small">Edit any cell. Blue values are positive and orange values are negative. The last column scales each unit’s output.</p>
+<div class="matrix"><table id="matrix"></table></div>
+<div class="row bias"><label for="bias">Output bias</label><input id="bias" type="number" step="any" min="-1000" max="1000"></div>
+<div class="equation mono" id="eq"></div>
+<div class="actions"><button id="damage">Damage one weight</button><button id="reset">Reset weights</button></div>
+</div>
+<div id="json" hidden><h2>Network JSON</h2><p class="small">Paste an exported network or model response. Each row contains the input weights, a hidden bias, then an output weight. Applying a network keeps the current target when dimensions agree.</p>
+<label for="raw">Weight data</label><textarea id="raw" rows="12" spellcheck="false"></textarea><button class="primary" id="apply">Apply network</button></div>
+<div id="generate" hidden><h2>Build a curve</h2><p class="small">Use 2 to 32 points with increasing x values. A formula converts slope changes into ReLU weights. The output stays constant beyond the endpoints. No language model is involved.</p>
+<label for="points">[x, output] pairs</label><textarea id="points" rows="6" spellcheck="false">[[-2,0],[-1,1],[0,0],[1,1],[2,0]]</textarea><button class="primary" id="create">Generate weights</button></div>
+<div id="prompt" hidden><h2>Ask a model to write weights</h2><p class="small">Use this prompt with the notebook or a chat model. Paste its reply into the JSON tab. A valid shape alone cannot guarantee the right function.</p>
+<label for="request">Editable prompt</label><textarea id="request" rows="10"></textarea><button id="copy">Copy prompt</button></div>
+<div id="status" role="alert"></div>
+</div></section>
+</div>
+<footer>The plot samples inputs from −2 to 2. Point error compares the two outputs at the current input. <span id="more">For an exact check, open the Python lab in the Space package.</span></footer>
+</main>
+<script>
+'use strict';
+const presets={"abs":{"damaged":{"bias":-1,"units":[[4,0,0.25],[-2,0,0.5]]},"net":{"bias":0,"units":[[1,0,1],[-1,0,1]]},"prompt":"Write a ReLU network for f(x) = absolute value |x|. Inputs are real. Rows are [input weights..., hidden bias, output weight]. Each row contributes output_weight * max(0, dot(input_weights,input) + hidden_bias). Add the scalar bias once to their sum. Use 1 to 8 rows, each exactly 3 numbers [w_x,b,v]. Output only a JSON object with keys units (list of rows) and bias (number). All weights must have absolute value \u003c= 1000.","title":"absolute value |x|"},"clip":{"damaged":{"bias":1,"units":[[4,4,0.25],[2,-2,-0.5]]},"net":{"bias":-1,"units":[[1,1,1],[1,-1,-1]]},"prompt":"Write a ReLU network for f(x) = clip x to [-1,1]. Inputs are real. Rows are [input weights..., hidden bias, output weight]. Each row contributes output_weight * max(0, dot(input_weights,input) + hidden_bias). Add the scalar bias once to their sum. Use 1 to 8 rows, each exactly 3 numbers [w_x,b,v]. Output only a JSON object with keys units (list of rows) and bias (number). All weights must have absolute value \u003c= 1000.","title":"clip x to [-1,1]"},"deadzone":{"damaged":{"bias":-1,"units":[[4,-2.0,0.25],[-2,-1.0,0.5]]},"net":{"bias":0,"units":[[1,-0.5,1],[-1,-0.5,1]]},"prompt":"Write a ReLU network for f(x) = max(0, |x| - 0.5). Inputs are real. Rows are [input weights..., hidden bias, output weight]. Each row contributes output_weight * max(0, dot(input_weights,input) + hidden_bias). Add the scalar bias once to their sum. Use 1 to 8 rows, each exactly 3 numbers [w_x,b,v]. Output only a JSON object with keys units (list of rows) and bias (number). All weights must have absolute value \u003c= 1000.","title":"max(0, |x| - 0.5)"},"gap":{"damaged":{"bias":0,"units":[[4,-4,0,0.25],[2,2,0,0.5]]},"net":{"bias":0,"units":[[1,-1,0,1],[-1,1,0,1]]},"prompt":"Write a ReLU network for f(x,y) = absolute difference |x-y|. Inputs are real. Rows are [input weights..., hidden bias, output weight]. Each row contributes output_weight * max(0, dot(input_weights,input) + hidden_bias). Add the scalar bias once to their sum. Use 1 to 8 rows, each exactly 4 numbers [w_x,w_y,b,v]. Output only a JSON object with keys units (list of rows) and bias (number). All weights must have absolute value \u003c= 1000.","title":"absolute difference |x-y|"},"l1":{"damaged":{"bias":0,"units":[[4,0,0,0.25],[0,-2,0,0.5],[0,2,0,0.5],[2,0,0,0.5]]},"net":{"bias":0,"units":[[1,0,0,1],[-1,0,0,1],[0,1,0,1],[0,-1,0,1]]},"prompt":"Write a ReLU network for f(x,y) = Manhattan norm |x|+|y|. Inputs are real. Rows are [input weights..., hidden bias, output weight]. Each row contributes output_weight * max(0, dot(input_weights,input) + hidden_bias). Add the scalar bias once to their sum. Use 1 to 8 rows, each exactly 4 numbers [w_x,w_y,b,v]. Output only a JSON object with keys units (list of rows) and bias (number). All weights must have absolute value \u003c= 1000.","title":"Manhattan norm |x|+|y|"},"linf":{"damaged":{"bias":0,"units":[[4,4,0,0.125],[-2,2,0,0.25],[2,-2,0,0.25],[2,-2,0,0.25]]},"net":{"bias":0,"units":[[1,1,0,0.5],[-1,-1,0,0.5],[1,-1,0,0.5],[-1,1,0,0.5]]},"prompt":"Write a ReLU network for f(x,y) = max(|x|,|y|). Inputs are real. Rows are [input weights..., hidden bias, output weight]. Each row contributes output_weight * max(0, dot(input_weights,input) + hidden_bias). Add the scalar bias once to their sum. Use 1 to 8 rows, each exactly 4 numbers [w_x,w_y,b,v]. Output only a JSON object with keys units (list of rows) and bias (number). All weights must have absolute value \u003c= 1000.","title":"max(|x|,|y|)"},"max":{"damaged":{"bias":1,"units":[[0,-2,0,-0.5],[4,-4,0,0.25],[0,2,0,0.5]]},"net":{"bias":0,"units":[[1,-1,0,1],[0,1,0,1],[0,-1,0,-1]]},"prompt":"Write a ReLU network for f(x,y) = maximum of x and y. Inputs are real. Rows are [input weights..., hidden bias, output weight]. Each row contributes output_weight * max(0, dot(input_weights,input) + hidden_bias). Add the scalar bias once to their sum. Use 1 to 8 rows, each exactly 4 numbers [w_x,w_y,b,v]. Output only a JSON object with keys units (list of rows) and bias (number). All weights must have absolute value \u003c= 1000.","title":"maximum of x and y"},"min":{"damaged":{"bias":1,"units":[[-2,0,0,-0.5],[4,-4,0,-0.25],[2,0,0,0.5]]},"net":{"bias":0,"units":[[1,-1,0,-1],[1,0,0,1],[-1,0,0,-1]]},"prompt":"Write a ReLU network for f(x,y) = minimum of x and y. Inputs are real. Rows are [input weights..., hidden bias, output weight]. Each row contributes output_weight * max(0, dot(input_weights,input) + hidden_bias). Add the scalar bias once to their sum. Use 1 to 8 rows, each exactly 4 numbers [w_x,w_y,b,v]. Output only a JSON object with keys units (list of rows) and bias (number). All weights must have absolute value \u003c= 1000.","title":"minimum of x and y"},"ridge":{"damaged":{"bias":1,"units":[[4,-2,-2,0.5],[8,-4,4,0.25],[4,-2,0,-1.0]]},"net":{"bias":0,"units":[[2,-1,1,1],[2,-1,0,-2],[2,-1,-1,1]]},"prompt":"Write a ReLU network for f(x,y) = max(0,1-|2*x-y|). Inputs are real. Rows are [input weights..., hidden bias, output weight]. Each row contributes output_weight * max(0, dot(input_weights,input) + hidden_bias). Add the scalar bias once to their sum. Use 1 to 8 rows, each exactly 4 numbers [w_x,w_y,b,v]. Output only a JSON object with keys units (list of rows) and bias (number). All weights must have absolute value \u003c= 1000.","title":"max(0,1-|2*x-y|)"},"tent":{"damaged":{"bias":0,"units":[[2,-2,0.5],[4,-4,0.25],[2,0,-1.0]]},"net":{"bias":0,"units":[[1,1,1],[1,0,-2],[1,-1,1]]},"prompt":"Write a ReLU network for f(x) = max(0, 1 - |x|). Inputs are real. Rows are [input weights..., hidden bias, output weight]. Each row contributes output_weight * max(0, dot(input_weights,input) + hidden_bias). Add the scalar bias once to their sum. Use 1 to 8 rows, each exactly 3 numbers [w_x,b,v]. Output only a JSON object with keys units (list of rows) and bias (number). All weights must have absolute value \u003c= 1000.","title":"max(0, 1 - |x|)"}}, featured=null, $=id=>document.getElementById(id);
+const clone=x=>JSON.parse(JSON.stringify(x));
+const names=['x','y','z','x4','x5','x6','x7','x8'];
+const nice=x=>Number(x.toPrecision(6)).toString();
+let net,ref,d,point,original,box;
+const data=n=>n.units.flat().concat(n.bias);
+const calculate=(n,x)=>{let v=n.bias; for(let r of n.units){let z=r[x.length];for(let i=0;i<x.length;i++)z+=r[i]*x[i];v+=Math.max(z,0)*r[x.length+1]}return v};
+const valid=x=>typeof x==='number'&&Number.isFinite(x)&&Math.abs(x)<=1000;
+function validate(n){
+ if(!n||Object.keys(n).sort().join()!= 'bias,units'||!valid(n.bias)||!Array.isArray(n.units)||!n.units.length||n.units.length>32)throw Error('Use an object with 1 to 32 units and a numeric bias.');
+ let k=n.units[0]?.length;
+ if(!n.units.every(r=>Array.isArray(r)&&r.length===k&&k>=3&&k<=10&&r.every(valid)))throw Error('Use equal rows with 3 to 10 numbers in [−1000, 1000].');
+ return n
+}
+function setError(s=''){$('status').textContent=s}
+function guard(fn){return ()=>{setError();try{fn()}catch(e){setError(e.message)}}}
+function tab(name){
+ for(const b of document.querySelectorAll('[data-tab]')){let active=name===b.dataset.tab;$(b.dataset.tab).hidden=!active;b.setAttribute('aria-pressed',String(active))}
+ if(name==='json')$('raw').value=JSON.stringify(net,null,2);
+ setError()
+}
+function paint(el,v){el.style.backgroundColor=v>0?'#ebefff':v<0?'#fff0df':'#f8f9fc';el.style.color=v>0?'#343da9':v<0?'#9f4815':'#59667d'}
+function assign(el,r,i){
+ let v=r[i]; el.value=v;paint(el,v);
+ el.oninput=()=>{let x=el.valueAsNumber;if(!valid(x)){setError('Enter a number from −1000 to 1000. The last valid value is still active.');return}setError();r[i]=x;paint(el,x);render()};
+ el.onblur=()=>{el.value=r[i];setError()}
+}
+function mount(n,custom=false){
+ validate(n);net=clone(n);d=net.units[0].length-2;
+ if(custom||!ref||ref.units[0].length!==d+2){ref=clone(n);$('preset').value='custom';original=clone(net)}
+ point=Array.from({length:d},(_,i)=>[.5,-.25][i]??0);
+ const sel=presets[$('preset').value];$('formula').textContent=sel?sel.title:'Custom network';$('damage').disabled=!sel;$('damage').hidden=!sel;
+ $('view').textContent=d===1?'Output curve':d===2?'Output map':'Output slice · x, y';
+ $('params').textContent=data(net).length+' parameters';
+ $('request').value=sel?sel.prompt:'Write a one hidden layer ReLU network with '+d+' inputs for [describe goal]. Return JSON with units (rows of input weights, then hidden bias and output weight) and scalar bias. Return no other text.';
+ $('eq').textContent='f = bias + Σ vᵢ × max(0, wᵢ · input + bᵢ)';
+ let table=$('matrix');table.replaceChildren();table.style.minWidth=(55*(d+2)+40)+'px';let head=table.insertRow();
+ let labels=['#',...names.slice(0,d).map(c=>'w'+c),'b','v'];
+ for(let label of labels){let th=document.createElement('th');th.textContent=label;head.append(th)}
+ net.units.forEach((r,j)=>{let row=table.insertRow();row.insertCell().textContent=j+1;
+ r.forEach((v,i)=>{let el=document.createElement('input');el.type='number';el.step='any';el.setAttribute('aria-label','Unit '+(j+1)+' '+labels[i+1]);assign(el,r,i);row.insertCell().append(el)})});
+ assign($('bias'),net,'bias');
+ $('sensors').replaceChildren();
+ point.forEach((v,i)=>{let lab=document.createElement('label');lab.textContent=names[i];let slider=document.createElement('input');slider.type='range';slider.min=-2;slider.max=2;slider.step=.01;slider.id='s'+i;slider.setAttribute('aria-label','Input '+names[i]);slider.oninput=()=>{point[i]=+slider.value;render()};let out=document.createElement('output');out.id='v'+i;lab.append(slider,out);$('sensors').append(lab)});
+ tab('weights');render()
+}
+function load(){
+ let key=$('preset').value;
+ if(key==='custom'){mount(featured||net,true);return}
+ original=clone(presets[key].net);ref=clone(original);mount(original)
+}
+const stops=[[36,34,81],[70,68,173],[57,141,212],[44,194,178],[255,223,112]];
+function color(t){let x=Math.max(0,Math.min(1,t))*4,i=Math.min(3,Math.floor(x)),s=x-i;return 'rgb('+stops[i].map((u,j)=>Math.round(u*(1-s)+stops[i+1][j]*s)).join(',')+')'}
+function render(){
+ let a=calculate(net,point),b=calculate(ref,point);$('result').value=nice(a);$('target').value=nice(b);$('error').value=nice(Math.abs(a-b));
+ point.forEach((x,i)=>{$('s'+i).value=x;$('v'+i).value=x.toFixed(2)});
+ let aa=data(net),bb=data(ref),count=aa.filter((x,i)=>x!==bb[i]).length+Math.max(0,bb.length-aa.length);
+ $('badge').textContent=count?count+' changed':'Original';$('badge').classList.toggle('changed',!!count);
+ const c=$('plot'), ctx=c.getContext('2d'),W=c.clientWidth,H=c.clientHeight,s=Math.min(2,window.devicePixelRatio||1);
+ if(!W||!H)return;c.width=Math.round(W*s);c.height=Math.round(H*s);ctx.scale(s,s);
+ let L=46,T=10,w=W-L-12,h=H-40;box=[L,T,w,h];
+ let min=Infinity,max=-Infinity;
+ let q=point.slice(),m=d===1?281:129,values=[];
+ for(let j=0;j<(d===1?1:m);j++){if(d>1)q[1]=2-4*j/(m-1);for(let i=0;i<m;i++){
+ q[0]=4*i/(m-1)-2;let z=calculate(net,q);min=Math.min(min,z);max=Math.max(max,z);values.push(z)}}
+ let span=max-min||1;
+ $('lo').textContent=nice(min);$('hi').textContent=nice(max);
+ document.querySelector('.legend').style.display=d===1?'none':'flex';
+ if(d===1){min-=span*.11;max+=span*.11;span=max-min;ctx.fillStyle='#f5f7ff';ctx.fillRect(L,T,w,h)}
+ else for(let j=0;j<m;j++)for(let i=0;i<m;i++){ctx.fillStyle=color((values[j*m+i]-min)/span);ctx.fillRect(L+i*w/m,T+j*h/m,w/m+.65,h/m+.65)}
+ ctx.font='12px system-ui';ctx.fillStyle='#51617b';ctx.lineWidth=1;
+ for(let k=0;k<=4;k++){
+ let x=L+k*w/4,y=T+k*h/4;
+ ctx.strokeStyle=d===1?'#d8deed':'rgba(255,255,255,.24)';ctx.beginPath();ctx.moveTo(x,T);ctx.lineTo(x,T+h);ctx.moveTo(L,y);ctx.lineTo(L+w,y);ctx.stroke();
+ ctx.textAlign='center';ctx.fillText(k-2,x,T+h+21);ctx.textAlign='right';ctx.fillText(d===1?Number((max-span*k/4).toPrecision(3)):2-k,L-7,y+4,L-8)
+ }
+ const yy=v=>T+h*(max-v)/span;
+ if(d===1){
+ ctx.beginPath();values.forEach((z,i)=>ctx.lineTo(L+i*w/(m-1),yy(z)));ctx.strokeStyle='#4641bd';ctx.lineWidth=3;ctx.stroke()
+ }
+ let x=L+(point[0]+2)*w/4,y=d===1?yy(a):T+(2-point[1])*h/4;
+ ctx.beginPath();ctx.arc(x,y,7,0,2*Math.PI);ctx.fillStyle='#151834';ctx.fill();ctx.strokeStyle='white';ctx.lineWidth=3;ctx.stroke()
+}
+function pointer(e){let [l,t,w,h]=box,rect=$('plot').getBoundingClientRect(),limit=v=>Math.max(-2,Math.min(2,Math.round(v*100)/100));point[0]=limit((e.clientX-rect.left-l)/w*4-2);if(d>1)point[1]=limit(2-(e.clientY-rect.top-t)/h*4);render()}
+$('plot').onpointerdown=e=>{$('plot').setPointerCapture(e.pointerId);pointer(e)};
+$('plot').onpointermove=e=>{if($('plot').hasPointerCapture(e.pointerId))pointer(e)};
+$('reset').onclick=()=>mount(original);$('damage').onclick=()=>mount(presets[$('preset').value].damaged);
+$('apply').onclick=guard(()=>{if($('raw').value.length>48000)throw Error('JSON is too long');mount(JSON.parse($('raw').value))});
+$('create').onclick=guard(()=>{
+ let points=JSON.parse($('points').value);
+ if(!Array.isArray(points)||points.length<2||points.length>32||!points.every(p=>Array.isArray(p)&&p.length===2&&p.every(valid)))throw Error('Enter 2 to 32 [x, output] pairs.');
+ let slopes=[0];for(let i=1;i<points.length;i++){let [x,y]=points[i],[a,b]=points[i-1];if(x<=a)throw Error('x coordinates must increase.');slopes.push((y-b)/(x-a))}slopes.push(0);
+ mount({units:points.map(([x],i)=>[1,-x,slopes[i+1]-slopes[i]]),bias:points[0][1]},true)
+});
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('request').value);$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy prompt',1700)}catch{$('request').select();setError('Use your keyboard to copy the selected text.')}};
+$('export').onclick=()=>{let link=document.createElement('a');link.href=URL.createObjectURL(new Blob([JSON.stringify(net,null,2)],{type:'application/json'}));link.download='network.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000)};
+for(let b of document.querySelectorAll('[data-tab]'))b.onclick=()=>tab(b.dataset.tab);
+for(let [k,p] of Object.entries(presets))$('preset').add(new Option(p.title,k));
+$('preset').add(new Option(featured?'Exported network':'Custom network','custom'));
+$('preset').value=featured?'custom':'linf';$('preset').onchange=load;load();
+window.addEventListener('resize',render);
+</script></body></html>
