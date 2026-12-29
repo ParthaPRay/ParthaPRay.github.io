@@ -17,6 +17,20 @@
 \usepackage{longtable}
 \usepackage{array}
 
+% ==========================================================
+% DEVANAGARI UNICODE SUPPORT
+% ==========================================================
+\usepackage{fontspec}
+
+\newfontfamily\devanagarifont[
+Script=Devanagari,
+Renderer=HarfBuzz
+]{Nirmala UI}
+
+\newcommand{\dev}[1]{{\devanagarifont #1}}
+
+
+
 
 % personal data
 \name{Partha Pratim Ray}{} % Single argument, no break
@@ -48,7 +62,7 @@
 
 
 \section{\textbf{Professional Experience}}
-\cvitem{Total}{14+ years in higher education and research.}
+\cvitem{Total}{14.10+ years in higher education and research.}
 \cventry{9 Dec 2020--Present}{Assistant Professor (Stage 2), Academic Level 11}{Dept.\ of Computer Applications, Sikkim University (Central University), India}{}{}{Teaching, research, curriculum design, and student mentoring.}
 \cventry{20 Jul 2012-- 8 Dec 2020}{Assistant Professor (Stage 1), Academic Level 10}{Dept.\ of Computer Applications, Sikkim University (Central University), India}{}{}{Lecturing, project guidance, academic administration.}
 \cventry{9 Jan 2012-- 20 Jun 2012}{Assistant Professor}{Surendra Institute of Engineering and Management, Siliguri, WB}{}{}{Engaged in core computer science subjects and institutional development.}
@@ -846,8 +860,9 @@
 		Author: Ray, P. P.  \textbf{[Granted, Date of ROC: 29/12/2026]}
 		
 		
-		\item भारतीय ज्ञान मंचः (Indian Knowledge Forum). \\
-		Diary No: LD-43340/2026-CO; Request No: 301831; Submission Date: 14/09/2026. \\
+		\item \dev{भारतीय ज्ञान मंचः} (Indian Knowledge Forum). \\
+		Diary No: LD-43340/2026-CO; Request No: 301831;
+		Submission Date: 14/09/2026. \\
 		Author: Ray, P. P. [Filed]
 
 
